@@ -1,0 +1,68 @@
+name: Publish image to registry
+description: Publish Docker Image to registries.
+
+inputs:
+  images:
+    required: true
+    type: string
+  attest_image:
+    required: true
+    type: string
+  context:
+    required: false
+    type: string
+    default: .
+  dockerfile:
+    required: false
+    type: string
+    default: Dockerfile
+outputs:
+  image_tag:
+    description: "The full name of the image from the first tag"
+  digest:
+    description: "The docker image digest"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Extract metadata (tags, labels) for Docker
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: "${{ inputs.images }}"
+        tags: |
+          type=ref,event=branch
+          type=ref,event=pr
+          type=semver,pattern={{version}}
+          type=semver,pattern={{major}}.{{minor}}
+          type=semver,pattern={{major}}
+          type=sha
+          type=raw,value=sha-${{ github.sha }}
+        labels: |
+          org.opencontainers.image.title=${{ github.repository }}
+          org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          org.opencontainers.image.revision=${{ github.sha }}
+
+    - name: Build and push Docker image
+      id: push
+      uses: docker/build-push-action@v6
+      with:
+        context: "${{ inputs.context }}"
+        file: "${{ inputs.dockerfile }}"
+        push: true
+        sbom: true
+        provenance: mode=max
+        tags: "${{ steps.meta.outputs.tags }}"
+        labels: "${{ steps.meta.outputs.labels }}"
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+
+    - name: Generate Artifact Attestation
+      uses: actions/attest-build-provenance@v1
+      with:
+        subject-name: "${{ inputs.attest_image }}"
+        subject-digest: "${{ steps.push.outputs.digest }}"
+        push-to-registry: true
