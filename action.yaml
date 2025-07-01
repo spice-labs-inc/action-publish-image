@@ -3,16 +3,20 @@ description: Publish Docker Image to registries.
 
 inputs:
   images:
+    description: Image name, including registry. Can be multiple on multiple lines.
     required: true
     type: string
   attest_image:
+    description: The name of the image to attest, singular.
     required: true
     type: string
   context:
+    description: The path to the build context.
     required: false
     type: string
     default: .
   dockerfile:
+    description: The path to the Dockerfile
     required: false
     type: string
     default: Dockerfile
