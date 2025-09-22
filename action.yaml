@@ -63,11 +63,11 @@ runs:
         tags: "${{ steps.meta.outputs.tags }}"
         labels: "${{ steps.meta.outputs.labels }}"
         cache-from: |
-          type=gha,scope=${{ github.repository }}
           type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
+          type=gha,scope=${{ github.repository }},timeout=30s
         cache-to: |
-          type=gha,mode=max,scope=${{ github.repository }}
-          type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max,compression=zstd,compression-level=5
+          type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max,compression=zstd,compression-level=5,ignore-error=true
+          type=gha,mode=max,scope=${{ github.repository }},timeout=30s,ignore-error=true
 
 
     - name: Generate Artifact Attestation
