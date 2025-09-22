@@ -54,6 +54,7 @@ runs:
       id: push
       uses: docker/build-push-action@v6
       with:
+        github-token: "${{ github.token }}"
         context: "${{ inputs.context }}"
         file: "${{ inputs.dockerfile }}"
         push: true
@@ -61,8 +62,13 @@ runs:
         provenance: mode=max
         tags: "${{ steps.meta.outputs.tags }}"
         labels: "${{ steps.meta.outputs.labels }}"
-        cache-from: type=registry,ref=ghcr.io/${{ github.repository }}/cache:cache
-        cache-to: type=registry,ref=ghcr.io/${{github.repository}}/cache:cache,mode=max,compression=zstd
+        cache-from: |
+          type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
+          type=gha,scope=${{ github.repository }},timeout=30s
+        cache-to: |
+          type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max,compression=zstd,compression-level=5,ignore-error=true
+          type=gha,mode=max,scope=${{ github.repository }},timeout=30s,ignore-error=true
+
 
     - name: Generate Artifact Attestation
       uses: actions/attest-build-provenance@v1
