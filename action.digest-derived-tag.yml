@@ -1,0 +1,104 @@
+name: Publish Image to Registry (Digest-Derived Tag)
+description: Publish Docker Image and create a digest-derived tag on the first image.
+
+inputs:
+  images:
+    description: Image name, including registry. Can be multiple on multiple lines.
+    required: true
+    type: string
+  attest_image:
+    description: The name of the image to attest, singular.
+    required: true
+    type: string
+  context:
+    description: The path to the build context.
+    required: false
+    type: string
+    default: .
+  dockerfile:
+    description: The path to the Dockerfile
+    required: false
+    type: string
+    default: Dockerfile
+
+outputs:
+  image_tag:
+    description: The full name of the image from the first tag
+    value: ${{ steps.primary.outputs.image_tag }}
+  digest:
+    description: The docker image digest
+    value: ${{ steps.push.outputs.digest }}
+  digest_tag:
+    description: The digest-derived tag created on the first image
+    value: ${{ steps.makedig.outputs.digest_tag }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set Up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Extract Metadata (Tags, Labels) For Docker
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: "${{ inputs.images }}"
+        tags: |
+          type=ref,event=branch
+          type=ref,event=pr
+          type=semver,pattern={{version}}
+          type=semver,pattern={{major}}.{{minor}}
+          type=semver,pattern={{major}}
+          type=sha,format=short,prefix=sha-
+        labels: |
+          org.opencontainers.image.title=${{ github.repository }}
+          org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          org.opencontainers.image.revision=${{ github.sha }}
+
+    - name: Build And Push Docker Image
+      id: push
+      uses: docker/build-push-action@v6
+      with:
+        github-token: "${{ github.token }}"
+        context: "${{ inputs.context }}"
+        file: "${{ inputs.dockerfile }}"
+        push: true
+        sbom: true
+        provenance: mode=max
+        tags: "${{ steps.meta.outputs.tags }}"
+        labels: "${{ steps.meta.outputs.labels }}"
+        cache-from: |
+          type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
+          type=gha,scope=${{ github.repository }},timeout=30s
+        cache-to: |
+          type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max,compression=zstd,compression-level=5,ignore-error=true
+          type=gha,mode=max,scope=${{ github.repository }},timeout=30s,ignore-error=true
+
+    - name: Derive Primary Tag
+      id: primary
+      shell: bash
+      run: |
+        PRIMARY_TAG="$(printf '%s
+' "${{ steps.meta.outputs.tags }}" | head -n1)"
+        printf 'image_tag=%s
+' "${PRIMARY_TAG}" >> "$GITHUB_OUTPUT"
+
+    - name: Generate Artifact Attestation
+      uses: actions/attest-build-provenance@v1
+      with:
+        subject-name: "${{ inputs.attest_image }}"
+        subject-digest: "${{ steps.push.outputs.digest }}"
+        push-to-registry: true
+
+    - name: Create Digest-Derived Tag
+      id: makedig
+      shell: bash
+      run: |
+        FIRST_IMAGE="$(printf '%s
+' "${{ inputs.images }}" | head -n1)"
+        DIGEST="${{ steps.push.outputs.digest }}"
+        SHORT="${DIGEST#sha256:}"; SHORT="${SHORT:0:12}"
+        NEW_TAG="${FIRST_IMAGE}:digest-${SHORT}"
+        docker buildx imagetools create --tag "${NEW_TAG}" "${FIRST_IMAGE}@${DIGEST}"
+        printf 'digest_tag=%s
+' "${NEW_TAG}" >> "$GITHUB_OUTPUT"
