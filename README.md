@@ -21,7 +21,7 @@ jobs:
     steps:
       uses: spice-labs-inc/action-publish-image@v1
       with:
-        image: |
+        images: |
           ghcr.io/${{ github.repository }}
           docker.io/${{ github.repository }}
         attest_image: "ghcr.io/${{ github.repository }}"
@@ -33,7 +33,7 @@ jobs:
 
 | Name           | Type   | Required | Description                                                        |
 | -------------- | ------ | -------- | ------------------------------------------------------------------ |
-| `image`        | string | Yes      | Image name, including registry. Can be multiple on multiple lines. |
+| `images`       | string | Yes      | Image name, including registry. Can be multiple on multiple lines. |
 | `attest_image` | string | Yes      | The name of the image to attest, singular.                         |
 | `context`      | string | No       | The path to the build context. Defaults to `.`.                    |
 | `dockerfile`   | string | No       | The path to the Dockerfile. Defaults to `Dockerfile`.              |
