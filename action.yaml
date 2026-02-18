@@ -20,6 +20,11 @@ inputs:
     required: false
     type: string
     default: Dockerfile
+  build-args:
+    description: Build arguments to pass to Docker build
+    required: false
+    type: string
+    default: ''
 outputs:
   image_tag:
     description: "The full name of the image from the first tag"
@@ -62,6 +67,7 @@ runs:
         provenance: mode=max
         tags: "${{ steps.meta.outputs.tags }}"
         labels: "${{ steps.meta.outputs.labels }}"
+        build-args: "${{ inputs.build-args }}"
         cache-from: |
           type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
           type=gha,scope=${{ github.repository }},timeout=30s
