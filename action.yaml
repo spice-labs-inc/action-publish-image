@@ -67,14 +67,15 @@ runs:
         provenance: mode=max
         tags: "${{ steps.meta.outputs.tags }}"
         labels: "${{ steps.meta.outputs.labels }}"
-        build-args: "${{ inputs.build-args }}"
+        build-args: |
+          "${{ inputs.build-args }}"
+          GIT_SHA=${{ github.sha }}
         cache-from: |
           type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
           type=gha,scope=${{ github.repository }},timeout=30s
         cache-to: |
           type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max,compression=zstd,compression-level=5,ignore-error=true
           type=gha,mode=max,scope=${{ github.repository }},timeout=30s,ignore-error=true
-        build-args: GIT_SHA=${{ github.sha }}
 
     - name: Generate Artifact Attestation
       uses: actions/attest-build-provenance@v1
