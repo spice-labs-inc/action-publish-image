@@ -37,6 +37,8 @@ jobs:
 | `attest_image` | string | Yes      | The name of the image to attest, singular.                         |
 | `context`      | string | No       | The path to the build context. Defaults to `.`.                    |
 | `dockerfile`   | string | No       | The path to the Dockerfile. Defaults to `Dockerfile`.              |
+| `build-args`   | string | No       | Build arguments to pass to Docker build, one per line.             |
+| `cache-ref`    | string | No       | Registry ref for the buildx layer cache. Give each image a distinct ref when one repo builds several images, so their caches do not overwrite each other. Defaults to `ghcr.io/<repository>:buildcache`. |
 
 ## Outputs
 

@@ -25,6 +25,11 @@ inputs:
     required: false
     type: string
     default: ''
+  cache-ref:
+    description: Registry ref for the buildx layer cache. Give each image a distinct ref when one repo builds several images, so their caches do not overwrite each other. Defaults to ghcr.io/<repository>:buildcache.
+    required: false
+    type: string
+    default: ''
 outputs:
   image_tag:
     description: "The full name of the image from the first tag"
@@ -36,6 +41,14 @@ runs:
   steps:
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
+
+    - name: Resolve cache ref
+      id: cache
+      shell: bash
+      run: echo "ref=${CACHE_REF:-ghcr.io/${REPO}:buildcache}" >> "$GITHUB_OUTPUT"
+      env:
+        CACHE_REF: ${{ inputs.cache-ref }}
+        REPO: ${{ github.repository }}
 
     - name: Extract metadata (tags, labels) for Docker
       id: meta
@@ -71,11 +84,11 @@ runs:
           "${{ inputs.build-args }}"
           GIT_SHA=${{ github.sha }}
         cache-from: |
-          type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
-          type=gha,scope=${{ github.repository }},timeout=30s
+          type=registry,ref=${{ steps.cache.outputs.ref }}
+          type=gha,scope=${{ steps.cache.outputs.ref }},timeout=30s
         cache-to: |
-          type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max,compression=zstd,compression-level=5,ignore-error=true
-          type=gha,mode=max,scope=${{ github.repository }},timeout=30s,ignore-error=true
+          type=registry,ref=${{ steps.cache.outputs.ref }},mode=max,compression=zstd,compression-level=5,ignore-error=true
+          type=gha,mode=max,scope=${{ steps.cache.outputs.ref }},timeout=30s,ignore-error=true
 
     - name: Generate Artifact Attestation
       uses: actions/attest-build-provenance@v1
