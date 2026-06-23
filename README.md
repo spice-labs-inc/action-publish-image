@@ -63,7 +63,7 @@ jobs:
 - OCI metadata labels via `docker/metadata-action@v6`
 - Per-image, date-partitioned registry cache (`cache-YYYY`, `cache-YYYYMM`, `cache-YYYYMMDD`) — distinct images get distinct cache refs automatically
 - Optional build target stage and extra build contexts (e.g. prebuilt deps images)
-- Provenance attestation via `actions/attest-build-provenance@v1` (opt-out via `attest: false`)
+- Provenance attestation via `actions/attest-build-provenance@v4` (opt-out via `attest: false`)
 - Exposes the pushed image `digest` as an output
 
 ## Migrating from v1
