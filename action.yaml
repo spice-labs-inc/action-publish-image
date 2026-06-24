@@ -71,6 +71,12 @@ runs:
         images: ${{ inputs.image }}
         tags: |
           type=raw,value=${{ inputs.tags }}
+        labels: |
+          # Durable source SHA: the PR head commit (stable across runs and
+          # retained by GitHub), so downstream release tooling can match this
+          # image to a release commit. Falls back to github.sha for non-
+          # pull_request triggers (e.g. push, where github.sha is durable).
+          org.opencontainers.image.revision=${{ github.event.pull_request.head.sha || github.sha }}
 
     - name: Build and push
       id: build

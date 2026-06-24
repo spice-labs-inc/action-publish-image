@@ -65,6 +65,7 @@ jobs:
 - Optional build target stage and extra build contexts (e.g. prebuilt deps images)
 - Provenance attestation via `actions/attest-build-provenance@v4` (opt-out via `attest: false`)
 - Exposes the pushed image `digest` as an output
+- Stamps `org.opencontainers.image.revision` with the durable PR head SHA (`github.event.pull_request.head.sha`, falling back to `github.sha`) so release tooling can match an image to a release commit
 
 ## Migrating from v1
 
