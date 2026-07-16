@@ -46,6 +46,7 @@ jobs:
 | `git-sha`            | string | No       | `github.sha`  | Git SHA passed as the `GIT_SHA` build arg.                         |
 | `target`             | string | No       | `""`          | Docker build target stage name.                                    |
 | `build-contexts`     | string | No       | `""`          | Additional build contexts (newline-separated `name=value`).        |
+| `build-args`         | string | No       | `""`          | Additional build arguments (newline-separated `name=value`).       |
 | `registry`           | string | No       | `ghcr.io`     | Registry hostname.                                                 |
 | `registry-username`  | string | No       | `github.actor`| Registry username (defaults to `github.actor` when empty).         |
 | `attest`             | string | No       | `true`        | Generate provenance attestation for the pushed image.              |
