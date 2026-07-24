@@ -21,6 +21,10 @@ inputs:
     description: "Docker build target stage name"
     required: false
     default: ""
+  platforms:
+    description: "Comma-separated list of target platforms (e.g. linux/amd64,linux/arm64). Defaults to the runner's native platform."
+    required: false
+    default: ""
   build-contexts:
     description: "Additional build contexts (newline-separated name=value)"
     required: false
@@ -50,6 +54,10 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Set up QEMU
+      if: inputs.platforms != ''
+      uses: docker/setup-qemu-action@v4
+
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v4
 
@@ -89,6 +97,7 @@ runs:
         context: .
         file: ${{ inputs.dockerfile }}
         target: ${{ inputs.target }}
+        platforms: ${{ inputs.platforms }}
         build-contexts: ${{ inputs.build-contexts }}
         push: ${{ inputs.push }}
         tags: ${{ inputs.tags }}
