@@ -33,6 +33,10 @@ inputs:
     description: "Additional build arguments (newline-separated name=value); GIT_SHA is always passed"
     required: false
     default: ""
+  secrets:
+    description: "BuildKit secrets (newline-separated id=value) passed to the build"
+    required: false
+    default: ""
   registry:
     description: "Registry hostname"
     default: "ghcr.io"
@@ -99,6 +103,7 @@ runs:
         target: ${{ inputs.target }}
         platforms: ${{ inputs.platforms }}
         build-contexts: ${{ inputs.build-contexts }}
+        secrets: ${{ inputs.secrets }}
         push: ${{ inputs.push }}
         tags: ${{ inputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
