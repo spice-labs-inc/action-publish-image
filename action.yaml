@@ -34,7 +34,11 @@ inputs:
     required: false
     default: ""
   secrets:
-    description: "BuildKit secrets (newline-separated id=value) passed to the build"
+    description: "BuildKit secrets (newline-separated id=value) passed to the build; literal values, e.g. mytoken=abc"
+    required: false
+    default: ""
+  secret-envs:
+    description: "BuildKit secrets sourced from job env vars (newline-separated id=envvar), e.g. mytoken=MY_ENV_VAR"
     required: false
     default: ""
   registry:
@@ -109,6 +113,7 @@ runs:
         platforms: ${{ inputs.platforms }}
         build-contexts: ${{ inputs.build-contexts }}
         secrets: ${{ inputs.secrets }}
+        secret-envs: ${{ inputs.secret-envs }}
         push: ${{ inputs.push }}
         tags: ${{ inputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
